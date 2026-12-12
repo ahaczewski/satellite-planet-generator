@@ -2,20 +2,43 @@
 <title>Satellite / Planet texture studio</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1280px;background:#141519;color:#f5eee4;font:15px system-ui;padding:2vw}header,.row,label{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:24px}h1{font-size:23px;margin:0;letter-spacing:-.7px}small,output,#status{font:12px monospace;color:#e8bc94}main{display:grid;grid-template-columns:1fr 330px;gap:26px}section{display:flex;flex-direction:column;justify-content:space-between;background:#090a0d;border-radius:16px;min-width:0;padding:20px;align-items:center}section .row{width:100%}section small,#status{background:#121318cc;padding:5px 8px;border-radius:4px}canvas{display:block;width:min(95%,68vh);aspect-ratio:1;margin:20px auto}aside{padding:4px}button,input,select{background:#24252c;border:1px solid #393a43;color:inherit;font:inherit;border-radius:7px;padding:8px;min-width:0}button,select,input[type=color]{cursor:pointer}button:hover,select:hover{border-color:#e8bc94}button:disabled{opacity:.6}input[type=range]{width:100%;margin:6px 0 11px;accent-color:#e8bc94;padding:0;height:14px}input[type=color]{width:25%;height:39px;padding:3px}input[type=number]{width:120px}h2{font-size:11px;letter-spacing:2px;color:#aca9a6;margin:20px 0 12px;border-top:1px solid #32333a;padding-top:16px}#save{width:100%;background:#f2c49b;color:#231f1c;font-weight:650;margin-top:12px;padding:12px}#chips{margin-top:10px}p{font-size:13px;line-height:1.55;color:#b8b7b6}select{font-size:14px}#view{max-width:56%}@media(max-width:750px){main{grid-template-columns:1fr}header small{display:none}canvas{width:85%}}
+dialog{background:#18191e;color:#f5eee4;border:1px solid #49454a;border-radius:16px;width:min(440px,94vw);padding:24px}dialog::backdrop{background:#06070bc9}dialog input,dialog select{flex:1}dialog .row{margin:12px 0}#store,#load,#pair{background:#f2c49b;color:#231f1c;font-weight:650}#pair,#import{width:100%;margin-top:9px}#save,#normal{width:50%;margin:12px 0 0;padding:9px;background:#24252c;color:inherit;font-weight:500}.check{justify-content:flex-start;gap:6px;margin:9px 0}input[type=checkbox]{accent-color:#e8bc94}#notice,#warning{color:#f2c49b;font-size:13px}#notice:empty,#warning:empty{display:none}#stage{position:sticky;top:15px;align-self:start;height:min(94vh,880px)}#disc{max-height:73vh;object-fit:contain}header{flex-wrap:wrap}@media(max-width:750px){#stage{position:static;height:auto}#disc{max-height:none}}
 </style>
-<header><h1>◒ &nbsp; Satellite</h1><small>PLANET TEXTURE STUDIO &nbsp; / &nbsp; FULL DISC</small><button id="reset">Reset</button></header>
+<header><h1>◒ &nbsp; Satellite</h1><small>PLANET TEXTURE STUDIO &nbsp; / &nbsp; FULL DISC</small><div class="row"><button id="library">My planets</button><button id="reset">Reset</button></div></header>
 <main><section id="stage"><div class="row"><small>PREVIEW</small><select id="view" aria-label="Preview sky"><option>Night</option><option>Dust</option><option>Blue sky</option><option>Raw texture</option></select></div>
 <canvas id="disc" width="640" height="640"></canvas>
 <div class="row"><span id="status" role="status">Rendering...</span><small>Sky excluded from PNG</small></div></section>
+<dialog id="presets">
+<div class="row"><strong>My planets</strong><button id="close">Close</button></div>
+<p>Settings are saved in this browser on this device. The last planet you edited reopens automatically.</p>
+<h2>SAVE CURRENT SETTINGS</h2>
+<div class="row"><input id="title" maxlength="64" aria-label="Planet name" placeholder="Planet name"><button id="store">Save</button></div>
+<h2>SAVED PLANETS</h2>
+<select id="saved" size="5" aria-label="Saved planets" style="width:100%"></select>
+<div class="row"><button id="remove">Delete</button><button id="load">Load planet</button></div>
+<h2>LAST 12 EXPORTS</h2>
+<div class="row"><select id="recent" aria-label="Recent exports"></select><button id="recover">Restore</button></div>
+<div role="status" id="notice"></div>
+</dialog>
 <aside>
 <div class="row"><label>Seed <input type="number" id="seed" min="0" max="4294967295" value="371"></label><button id="random">Shuffle</button></div>
 <h2>WORLD</h2><label>Geology<select id="type"><option>Salt seas</option><option>Rift valleys</option><option>Storm belts</option><option>Folded strata</option><option>Shattered crust</option><option>Fractured ice</option><option>Organic growth</option><option>Tidally locked</option><option>Ancient riverbeds</option></select></label><h2>SURFACE</h2><div id="sliders"></div>
 <h2>MINERAL PALETTE</h2>
 <label>Preset<select id="palette"><option>Lagoon</option><option>Ember</option><option>Cirrus</option><option>Agate</option><option>Malachite</option><option>Glacier</option><option>Orchid</option><option>Solstice</option><option>Ochre</option><option>Amethyst</option><option>Aurora</option><option>Sulfur</option><option>Eclipse</option><option>Porcelain</option><option disabled>Custom</option></select></label>
 <div id="chips" class="row"></div>
-<h2>PNG EXPORT</h2>
+<h2>NORMAL MAP</h2>
+<label>Shape<select id="form"><option value="Sphere">Sphere + terrain</option><option value="Flat">Terrain only</option></select></label>
+<label for="strength" style="margin-top:12px">Relief strength<output id="power"></output></label>
+<input id="strength" type="range" min="0" max="25" value="5">
+<div class="row"><label class="check"><input type="checkbox" id="map">Preview normals</label><label class="check"><input type="checkbox" id="flip">Flip green</label></div>
+<h2>EXPORT</h2>
+<div id="warning" role="status"></div>
+
 <div class="row"><select id="size" aria-label="Resolution"><option>512</option><option>1024</option><option selected>2048</option><option>4096</option></select><select id="bg" aria-label="Outside disc"><option value="Extend">Stretched rim</option><option value="Alpha">Transparent corners</option><option value="Black">Black corners</option></select></div>
-<button id="save">Export PNG</button>
+<div class="row exports"><button id="save">Color PNG</button><button id="normal">Normal PNG</button></div>
+<button id="pair">Download both (.zip)</button>
+<button id="import">Normal from existing PNG...</button><input id="legacy" type="file" accept="image/png" hidden>
+<p>Existing PNGs use brightness as an estimate of height. Use a square full-disc image up to 4096 px.</p>
 <p>Stretched rim fills the square with opaque edge colors for filtering. Select Raw texture to inspect the corners. Changing geology selects its suggested palette. Rotation turns the disc in the image plane. Dust and blue sky simulate haze for comparison only. The export has no phase mask.</p>
 </aside></main>
 <script>
@@ -35,7 +58,7 @@ const palettes=[
  ['#110f20','#522046','#b3334b','#ffb085'],
  ['#162941','#396b9b','#bbc6d0','#fffaf0']
 ]
-function render(o,n){
+function render(o,n,heights){
  let state=o.seed>>>0
  function rand(){state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296}
  const a=Float32Array.from({length:65536},()=>rand()*2-1)
@@ -152,7 +175,7 @@ function render(o,n){
   const x=u*cs-v*sn,y=v*cs+u*sn,z=Math.sqrt(Math.max(0,1-r*r))
   const X=x*scale,Y=y*scale,Z=z*scale
   const fine=f(x*72,y*72,z*72,5)
-  let a,b,t,light=0,salt=0
+  let elevation=0,a,b,t,light=0,salt=0
   if(o.type===2){
    const dx=x-stormX,dy=(y-stormY)*1.75,d=Math.hypot(dx,dy)
    const twist=5*Math.exp(-d*d*8)*w*2.7
@@ -162,11 +185,13 @@ function render(o,n){
    const val=clamp(.51+.49*band+.16*level+.025*fine+.3*Math.exp(-d*d*52))*3
    a=Math.min(2,Math.floor(val));b=a+1;t=val-a
    light=.055*Math.sin(flow*95)+.025*fine
+   elevation=.08*band
   }else{
    const h=X+w*f(X+53,Y,Z,6),k=Y+w*f(X,Y+17,Z,6),l=Z+w*f(X,Y,Z+71,6)
    const terrain=f(h,k,l,10),mineral=f(3*h,3*k,3*l+27,8)
    if(o.type===0){
     const height=terrain-.16*mineral-level
+    elevation=.55*Math.max(0,height)
     if(height<0){
      a=0;b=1;t=.1+.83*Math.exp(height*3)+.07*mineral
      light=.026*fine
@@ -179,6 +204,7 @@ function render(o,n){
     const fold=k*.83+h*.43+.35*f(h*.85,k*.85,l*.85,4)+.04*mineral
     const phase=fold*(13+10*level)
     const bed=.47+.31*Math.sin(phase)+.12*Math.sin(phase*3.1)+.09*Math.sin(phase*7)+.09*terrain
+    elevation=.32*bed+.12*terrain
     const q=clamp(bed)*3
     a=Math.min(2,Math.floor(q));b=a+1;t=q-a
     light=.06*fine+.085*mineral
@@ -196,6 +222,7 @@ function render(o,n){
     light=.075*fine+.08*terrain
     if(gap<.46){a=0;b=1;t=.43*smooth(gap*2)}
     salt=.75*Math.exp(-Math.abs(gap-.52)*10)
+    elevation=.26*smooth(gap*1.7)+.08*tint+.08*terrain+.05*salt
    }else if(o.type===5){
     const fx=x+.11*(h-X),fy=y+.11*(k-Y)
     let crack=2
@@ -209,6 +236,7 @@ function render(o,n){
     if(band<.036){b=1;t=1-smooth(band*28)}
     salt=.48*Math.exp(-Math.abs(band-.13)*33)
     light=.04*fine
+    elevation=.12*smooth(band*9)+.055*terrain+.03*salt
    }else if(o.type===6){
     const tissue=cells(.34*X+.09*(h-X)+.05*z,.34*Y+.09*(k-Y)+.11*z)
     const reach=smooth(.71+terrain+level+.12*mineral)
@@ -217,15 +245,18 @@ function render(o,n){
     light=.07*fine+.12*mineral
     if(bloom>.12){a=1;b=2;t=smooth((bloom-.12)*1.5)}
     salt=smooth((tissue-.29)*7)*reach
+    elevation=.23*bloom+.09*terrain
    }else if(o.type===7){
     const heat=x*.92+z*.32+y*.18+terrain*.15+.035*mineral-.24+level*.76
     a=0;b=1;t=.45+.34*mineral+.17*terrain
     if(heat>.13){a=1;b=2;t=smooth((heat-.13)*4)+.21*mineral}
     salt=smooth((-heat-.06)*3)*(.82+.14*mineral)+.56*smooth((heat-.45)*3)
     light=.07*fine+.075*terrain
+    elevation=.34*terrain+.09*salt
    }else if(o.type===8){
     const bed=rivers(x+.067*(h-X),y+.067*(k-Y))
     const depth=bed**(1.05-.97*level)
+    elevation=.23*terrain-.17*depth
     a=1;b=2;t=.52+.36*terrain+.15*mineral
     light=.06*fine+.08*mineral
     salt=.66*Math.exp(-Math.abs(depth-.19)*14)
@@ -238,9 +269,11 @@ function render(o,n){
     a=0;b=1;t=clamp(.35+.37*mineral+.21*Math.sin(fold*32)+.08*fine)
     light=.15*terrain+.1*fine
     salt=heat
+    elevation=.23*terrain-.23*heat
    }
   }
   const wind=y+.14*w*f(x*3,y*3,z*3,4)
+  if(heights)heights[p/4]=elevation
   const cloud=o.clouds===0?0:smooth((f(4*x+11,wind*11,4*z,8)+o.clouds*.022-1.42)*1.35)*.86
   for(let c=0;c<3;c++){
    let value=mix(colors[a][c],colors[b][c],clamp(t))*(1+light)
@@ -252,8 +285,12 @@ function render(o,n){
   }
   out[p+3]=o.bg==='Alpha'?255*alpha:255
  }
+ if(o.bg==='Extend')extend(out,n)
+ return out
+}
+function extend(out,n){
  // Copy actual surface texels radially so filtered samples beyond the disc retain local color.
- if(o.bg==='Extend')for(let p=0;p<out.length;p+=4){
+ for(let p=0;p<out.length;p+=4){
   if(out[p+3])continue
   const u=(p/4%n+.5)-n/2,v=Math.floor(p/4/n)+.5-n/2
   const m=n/2/Math.hypot(u,v)
@@ -262,12 +299,53 @@ function render(o,n){
   if(sx*sx+sy*sy>n*n/4)q-=4*(Math.abs(sx)>Math.abs(sy)?Math.sign(sx):n*Math.sign(sy))
   out[p]=out[q];out[p+1]=out[q+1];out[p+2]=out[q+2];out[p+3]=255
  }
+
+}
+function normals(height,n,o){
+ const out=new Uint8ClampedArray(n*n*4)
+ const radius=Math.max(1,Math.round(n/1024)),gain=o.strength*.001*n/(2*radius)
+ const sample=(i,center)=>Number.isFinite(height[i])?height[i]:center
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const i=y*n+x,p=i*4,h=height[i]
+  if(!Number.isFinite(h)){
+   if(o.bg==='Black')out[p+3]=255
+   continue
+  }
+  const u=(2*x+1)/n-1,v=(2*y+1)/n-1
+  let dx=gain*(sample(y*n+Math.max(0,x-radius),h)-sample(y*n+Math.min(n-1,x+radius),h))
+  let dy=gain*(sample(i-radius*n,h)-sample(i+radius*n,h)),dz=1
+  if(o.form==='Sphere'){
+   const z=Math.sqrt(Math.max(0,1-u*u-v*v))
+   // Project the image gradient onto the tangent plane before perturbing the sphere.
+   const radial=dx*u+dy*v
+   dx=u+z*(dx-u*radial);dy=v+z*(dy-v*radial);dz=Math.max(0,z*(1-z*radial))
+  }
+  const k=127.5/Math.hypot(dx,dy,dz)
+  out[p]=127.5+k*dx;out[p+1]=127.5+k*dy*(o.flip?-1:1);out[p+2]=127.5+k*dz
+  out[p+3]=o.bg==='Alpha'?255*Math.min(1,Math.max(0,.5+(1-Math.hypot(u,v))*n/2)):255
+ }
+ if(o.bg==='Extend')extend(out,n)
  return out
+}
+function generate({o,n,mode,source}){
+ if(source){
+  const heights=new Float32Array(n*n).fill(NaN)
+  for(let i=0;i<heights.length;i++){
+   const x=i%n+.5-n/2,y=Math.floor(i/n)+.5-n/2
+   if((o.bg==='Alpha'?source[i*4+3]>0&&Math.hypot(x,y)<n/2+.5:x*x+y*y<=n*n/4))heights[i]=(.2126*source[4*i]+.7152*source[4*i+1]+.0722*source[4*i+2])/255
+  }
+  const normal=normals(heights,n,o)
+  if(o.bg==='Alpha')for(let p=3;p<source.length;p+=4)if(Number.isFinite(heights[(p-3)/4]))normal[p]=source[p]
+  return {normal}
+ }
+ const heights=mode==='color'?null:new Float32Array(n*n).fill(NaN)
+ const color=render(o,n,heights)
+ return {color:mode==='normal'?null:color,normal:heights?normals(heights,n,o):null}
 }
 const defaults={seed:371,scale:70,warp:48,level:50,clouds:27,contrast:100,angle:0,colors:palettes[0],bg:'Extend',type:0}
 
 const el=id=>document.getElementById(id)
-const url=URL.createObjectURL(new Blob([render.toString(),'\nonmessage=({data:{o,n}})=>{const pixels=render(o,n);postMessage(pixels,[pixels.buffer])}'],{type:'text/javascript'}))
+const url=URL.createObjectURL(new Blob([[render,extend,normals,generate].join('\n'),'\nonmessage=({data})=>{const maps=generate(data);postMessage(maps,Object.values(maps).filter(Boolean).map(a=>a.buffer))}'],{type:'text/javascript'}))
 const controls={scale:['Terrain frequency',15,160],warp:['Distortion',0,120],level:['Sea level',0,100],clouds:['Cloud cover',0,100],contrast:['Contrast',0,160],angle:['Rotation',-180,180]}
 for(let [id,[name,min,max]] of Object.entries(controls)){
  el('sliders').insertAdjacentHTML('beforeend','<label for="'+id+'">'+name+'<output id="'+id+'Val"></output></label><input id="'+id+'" type="range" min="'+min+'" max="'+max+'">')
@@ -276,12 +354,14 @@ for(let name of ['Depth','Midtones','Minerals','Highlights'])el('chips').insertA
 const chips=[...el('chips').children]
 function preset(){chips.forEach((c,i)=>c.value=palettes[el('palette').selectedIndex][i])}
 function settings(){
- let o={type:el('type').selectedIndex,seed:Math.min(4294967295,Math.max(0,Math.floor(+el('seed').value))),colors:chips.map(c=>c.value),bg:el('bg').value}
+ let o={strength:+el('strength').value,form:el('form').value,flip:el('flip').checked,type:el('type').selectedIndex,seed:Math.min(4294967295,Math.max(0,Math.floor(+el('seed').value))),colors:chips.map(c=>c.value),bg:el('bg').value}
  for(let id in controls)o[id]=+el(id).value
  return o
 }
 let preview,timer,busy=false
 function paint(){
+ el('power').value=el('strength').value
+ remember()
  for(let id in controls)el(id+'Val').value=el(id).value
  if(preview)preview.terminate()
  if(!busy)el('status').textContent='Rendering...'
@@ -290,15 +370,15 @@ function paint(){
  let worker=preview=new Worker(url)
  worker.onerror=()=>{el('status').textContent='Preview failed'}
  worker.onmessage=e=>{
- el('disc').getContext('2d').putImageData(new ImageData(e.data,640,640),0,0)
+ el('disc').getContext('2d').putImageData(new ImageData(e.data.normal||e.data.color,640,640),0,0)
  worker.terminate()
  if(!busy)el('status').textContent='640 × 640'
  }
- worker.postMessage({o:el('view').selectedIndex===3?settings():{...settings(),bg:'Alpha'},n:640})
+ worker.postMessage({mode:el('map').checked?'normal':'color',o:el('view').selectedIndex===3?settings():{...settings(),bg:'Alpha'},n:640})
  },90)
 }
 function sky(){
- let i=el('view').selectedIndex
+ let i=el('map').checked?0:el('view').selectedIndex
  el('stage').style.background=['#090a0d','linear-gradient(#885d48,#ceb5a4)','linear-gradient(#37638c,#b3cfe0)','#090a0d'][i]
  el('disc').style.opacity=[1,.47,.56,1][i]
 }
@@ -306,6 +386,7 @@ function updateLabel(){
  document.querySelector('label[for=level]').firstChild.data=['Sea level','Rift width','Band brightness',"Fold density","Fissure width","Crack width","Colony coverage","Day-side heat","Channel width"][el('type').selectedIndex]
 }
 function reset(){
+ el('strength').value=5;el('form').selectedIndex=0;el('flip').checked=el('map').checked=false
  for(let id in controls)el(id).value=defaults[id]
  el('type').selectedIndex=0;updateLabel();el('seed').value=371;el('palette').selectedIndex=0;el('bg').selectedIndex=0;el('view').selectedIndex=0;el('size').value=2048
  sky();preset();paint()
@@ -316,31 +397,175 @@ el('reset').onclick=reset
 el('seed').onchange=()=>el('seed').value=settings().seed
 document.querySelector('aside').oninput=e=>{
  if(e.target.id==='type'){updateLabel();el('palette').selectedIndex=el('type').selectedIndex;preset()}
- if(e.target.id==='size')return
+ if(e.target.id==='legacy')return
+ if(e.target.id==='size'){remember();return}
+ if(e.target.id==='map')sky()
  if(e.target.id==='palette')preset()
  if(e.target.type==='color')el('palette').selectedIndex=palettes.length
  paint()
 }
-el('save').onclick=()=>{
- const o=settings(),n=+el('size').value,worker=new Worker(url),btn=el('save')
- const name=['Salt','Rift','Storm',"Strata","Crust","Ice","Growth","Locked","Rivers"][o.type]+'-'+el('palette').value+'-'+o.seed+'.png'
- busy=btn.disabled=true;btn.textContent='Rendering '+n+' px...'
- function finish(msg){worker.terminate();busy=btn.disabled=false;btn.textContent='Export PNG';el('status').textContent=msg}
- worker.onerror=()=>finish('Render failed')
- worker.onmessage=e=>{
- const c=document.createElement('canvas');c.width=c.height=n
- c.getContext('2d').putImageData(new ImageData(e.data,n,n),0,0)
- c.toBlob(blob=>{
- if(!blob)return finish('Export failed')
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()
- setTimeout(()=>URL.revokeObjectURL(a.href),30000);finish('Exported '+n+' px')
- })
- }
- worker.postMessage({o,n})
+const prefix='satellite.v1.',savedKey=prefix+'planet.',last=prefix+'last'
+function snapshot(){
+ return {...settings(),palette:el('palette').selectedIndex,size:el('size').value,view:el('view').selectedIndex}
 }
-reset()
+function remember(){
+ try{localStorage.setItem(last,JSON.stringify(snapshot()));el('warning').textContent=''}
+ catch{el('warning').textContent='Local storage unavailable. Settings could not be saved.'}
+}
+function restore(raw){
+ const o=JSON.parse(raw)
+ if(!o||!Array.isArray(o.colors)||o.colors.length!==4||!o.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c)))throw Error()
+ for(const key of ['type','palette','view']){
+  if(!Number.isInteger(o[key])||!el(key).options[o[key]])throw Error()
+ }
+ for(const key of ['size','bg','form'])if(!Array.from(el(key).options).some(item=>item.value===o[key]))throw Error()
+ for(const key of ['seed','strength',...Object.keys(controls)]){
+  if(!Number.isInteger(o[key])||o[key]<+el(key).min||o[key]>+el(key).max)throw Error()
+ }
+ for(const key of ['type','palette','view'])el(key).selectedIndex=o[key]
+ for(const key of ['seed','strength','size','bg','form',...Object.keys(controls)])el(key).value=o[key]
+ chips.forEach((c,i)=>c.value=o.colors[i])
+ el('flip').checked=o.flip===true;el('map').checked=false
+ updateLabel();sky();paint()
+}
+const historyKey=prefix+'exports'
+function recent(){
+ try{
+  const items=JSON.parse(localStorage.getItem(historyKey))
+  return Array.isArray(items)?items.filter(item=>item&&typeof item.data==='string'&&typeof item.name==='string'):[]
+ }catch{return []}
+}
+function record(name,o){
+ try{
+  const data=JSON.stringify(o)
+  const items=recent().filter(item=>item.data!==data)
+  items.unshift({name,data,time:Date.now()})
+  localStorage.setItem(historyKey,JSON.stringify(items.slice(0,12)))
+  if(el('presets').open)listRecent()
+ }catch{el('warning').textContent='Export history could not be saved.'}
+}
+function listRecent(){
+ const select=el('recent')
+ select.replaceChildren()
+ for(const item of recent())select.add(new Option(item.name+' / '+new Date(item.time).toLocaleString(),item.data))
+ el('recover').disabled=!select.length
+}
+el('recover').onclick=()=>{
+ try{restore(el('recent').value);el('presets').close()}
+ catch{el('notice').textContent='These settings could not be restored.'}
+}
+function list(selected){
+ const select=el('saved')
+ select.replaceChildren()
+ const names=Object.keys(localStorage).filter(k=>k.startsWith(savedKey)).map(k=>k.slice(savedKey.length)).sort()
+ for(const name of names)select.add(new Option(name,name))
+ select.selectedIndex=Math.max(0,names.indexOf(selected))
+ el('remove').disabled=el('load').disabled=!names.length
+}
+el('library').onclick=()=>{
+ el('presets').showModal()
+ el('notice').textContent=''
+ el('title').value=''
+ listRecent();try{list()}catch{el('notice').textContent='Allow local storage to use presets.'}
+}
+el('close').onclick=()=>el('presets').close()
+el('store').onclick=()=>{
+ const name=el('title').value.trim(),key=savedKey+name
+ if(!name){el('notice').textContent='Enter a name first.';return}
+ try{
+  if(localStorage.getItem(key)!==null&&!confirm('Replace '+name+'?'))return
+  localStorage.setItem(key,JSON.stringify(snapshot()))
+  list(name);el('notice').textContent='Saved '+name
+ }catch{el('notice').textContent='Could not save. Check browser storage.'}
+}
+el('saved').onchange=()=>el('title').value=el('saved').value
+el('load').onclick=()=>{
+ try{restore(localStorage.getItem(savedKey+el('saved').value));el('presets').close()}
+ catch{el('notice').textContent='This planet is missing or unreadable.'}
+}
+el('remove').onclick=()=>{
+ const name=el('saved').value
+ if(name&&confirm('Delete '+name+' from this browser?')){
+  try{localStorage.removeItem(savedKey+name);list();el('notice').textContent='Deleted '+name;el('title').value=''}
+  catch{el('notice').textContent='Unable to delete this preset.'}
+ }
+}
+try{restore(localStorage.getItem(last))}catch{reset()}
+// PNGs are already compressed. Store them in one ZIP so browsers only prompt for one download.
+async function bundle(files){
+ const table=Uint32Array.from({length:256},(_,c)=>{
+  for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)
+  return c
+ })
+ const parts=[],directory=[]
+ let offset=0,bytes=0
+ for(const [name,blob] of files){
+  const filename=new TextEncoder().encode(name)
+  let crc=-1
+  for(const byte of new Uint8Array(await blob.arrayBuffer()))crc=table[(crc^byte)&255]^(crc>>>8)
+  const header=new DataView(new ArrayBuffer(30)),entry=new DataView(new ArrayBuffer(46))
+  header.setUint32(0,0x04034b50,true);header.setUint16(4,20,true);header.setUint16(12,33,true)
+  header.setUint32(14,~crc,true);header.setUint32(18,blob.size,true);header.setUint32(22,blob.size,true)
+  header.setUint16(26,filename.length,true)
+  entry.setUint32(0,0x02014b50,true);entry.setUint16(4,20,true)
+  new Uint8Array(entry.buffer).set(new Uint8Array(header.buffer,4),6)
+  entry.setUint32(42,offset,true)
+  parts.push(header,filename,blob);directory.push(entry,filename)
+  offset+=30+filename.length+blob.size;bytes+=46+filename.length
+ }
+ const end=new DataView(new ArrayBuffer(22))
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true)
+ end.setUint32(12,bytes,true);end.setUint32(16,offset,true)
+ return new Blob([...parts,...directory,end],{type:'application/zip'})
+}
+async function exportMaps(mode,file){
+ if(busy)return
+ busy=true
+ const buttons=['save','normal','pair','import'].map(el)
+ buttons.forEach(b=>b.disabled=true)
+ const o=snapshot(),status=el('status')
+ const base=file?file.name.replace(/\.png$/i,''):['Salt','Rift','Storm','Strata','Crust','Ice','Growth','Locked','Rivers'][o.type]+'-'+el('palette').value+'-'+o.seed
+ let n=+el('size').value,worker
+ status.textContent='Preparing maps...'
+ try{
+  let source
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+  if(file){
+   const image=await createImageBitmap(file)
+   n=image.width
+   if(n!==image.height||n>4096||n<4){image.close();throw Error('Use a square PNG, 4 to 4096 px.')}
+   canvas.width=canvas.height=n;ctx.drawImage(image,0,0);image.close()
+   source=ctx.getImageData(0,0,n,n).data
+  }else canvas.width=canvas.height=n
+  worker=new Worker(url)
+  const result=await new Promise((resolve,reject)=>{
+   worker.onmessage=e=>resolve(e.data);worker.onerror=()=>reject(Error('Render failed'))
+   worker.postMessage({mode,n,o,source},source?[source.buffer]:[])
+  })
+  const files=[]
+  for(const key of ['color','normal']){
+   if(!result[key])continue
+   ctx.putImageData(new ImageData(result[key],n,n),0,0)
+   const png=await new Promise(resolve=>canvas.toBlob(resolve))
+   if(!png)throw Error('PNG export failed')
+   files.push([base+(key==='normal'?'_Normal':'')+'.png',png])
+  }
+  const link=document.createElement('a')
+  link.download=mode==='pair'?base+'.zip':files[0][0]
+  link.href=URL.createObjectURL(mode==='pair'?await bundle(files):files[0][1])
+  link.click();if(!file)record(base,o);setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  status.textContent='Exported '+n+' px'
+ }catch(e){status.textContent=e.message||'Export failed'}
+ finally{worker?.terminate();busy=false;buttons.forEach(b=>b.disabled=false)}
+}
+el('save').onclick=()=>exportMaps('color')
+el('normal').onclick=()=>exportMaps('normal')
+el('pair').onclick=()=>exportMaps('pair')
+el('import').onclick=()=>el('legacy').click()
+el('legacy').onchange=e=>{
+ const file=e.target.files[0]
+ if(file)exportMaps('normal',file)
+ e.target.value=''
+}
+
 </script></html>
-
-
-
-
