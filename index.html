@@ -27,7 +27,7 @@ dialog{background:#18191e;color:#f5eee4;border:1px solid #49454a;border-radius:1
 <label>Preset<select id="palette"><option>Lagoon</option><option>Ember</option><option>Cirrus</option><option>Agate</option><option>Malachite</option><option>Glacier</option><option>Orchid</option><option>Solstice</option><option>Ochre</option><option>Amethyst</option><option>Aurora</option><option>Sulfur</option><option>Eclipse</option><option>Porcelain</option><option disabled>Custom</option></select></label>
 <div id="chips" class="row"></div>
 <h2>NORMAL MAP</h2>
-<label>Shape<select id="form"><option value="Sphere">Sphere + terrain</option><option value="Flat">Terrain only</option></select></label>
+<p>Terrain detail only. Your engine supplies the sphere. Set relief to zero for a flat normal map.</p>
 <label for="strength" style="margin-top:12px">Relief strength<output id="power"></output></label>
 <input id="strength" type="range" min="0" max="25" value="5">
 <div class="row"><label class="check"><input type="checkbox" id="map">Preview normals</label><label class="check"><input type="checkbox" id="flip">Flip green</label></div>
@@ -312,16 +312,10 @@ function normals(height,n,o){
    continue
   }
   const u=(2*x+1)/n-1,v=(2*y+1)/n-1
-  let dx=gain*(sample(y*n+Math.max(0,x-radius),h)-sample(y*n+Math.min(n-1,x+radius),h))
-  let dy=gain*(sample(i-radius*n,h)-sample(i+radius*n,h)),dz=1
-  if(o.form==='Sphere'){
-   const z=Math.sqrt(Math.max(0,1-u*u-v*v))
-   // Project the image gradient onto the tangent plane before perturbing the sphere.
-   const radial=dx*u+dy*v
-   dx=u+z*(dx-u*radial);dy=v+z*(dy-v*radial);dz=Math.max(0,z*(1-z*radial))
-  }
-  const k=127.5/Math.hypot(dx,dy,dz)
-  out[p]=127.5+k*dx;out[p+1]=127.5+k*dy*(o.flip?-1:1);out[p+2]=127.5+k*dz
+  const dx=gain*(sample(y*n+Math.max(0,x-radius),h)-sample(y*n+Math.min(n-1,x+radius),h))
+  const dy=gain*(sample(i-radius*n,h)-sample(i+radius*n,h))
+  const k=127.5/Math.hypot(dx,dy,1)
+  out[p]=127.5+k*dx;out[p+1]=127.5+k*dy*(o.flip?-1:1);out[p+2]=127.5+k
   out[p+3]=o.bg==='Alpha'?255*Math.min(1,Math.max(0,.5+(1-Math.hypot(u,v))*n/2)):255
  }
  if(o.bg==='Extend')extend(out,n)
@@ -354,7 +348,7 @@ for(let name of ['Depth','Midtones','Minerals','Highlights'])el('chips').insertA
 const chips=[...el('chips').children]
 function preset(){chips.forEach((c,i)=>c.value=palettes[el('palette').selectedIndex][i])}
 function settings(){
- let o={strength:+el('strength').value,form:el('form').value,flip:el('flip').checked,type:el('type').selectedIndex,seed:Math.min(4294967295,Math.max(0,Math.floor(+el('seed').value))),colors:chips.map(c=>c.value),bg:el('bg').value}
+ let o={strength:+el('strength').value,flip:el('flip').checked,type:el('type').selectedIndex,seed:Math.min(4294967295,Math.max(0,Math.floor(+el('seed').value))),colors:chips.map(c=>c.value),bg:el('bg').value}
  for(let id in controls)o[id]=+el(id).value
  return o
 }
@@ -386,7 +380,7 @@ function updateLabel(){
  document.querySelector('label[for=level]').firstChild.data=['Sea level','Rift width','Band brightness',"Fold density","Fissure width","Crack width","Colony coverage","Day-side heat","Channel width"][el('type').selectedIndex]
 }
 function reset(){
- el('strength').value=5;el('form').selectedIndex=0;el('flip').checked=el('map').checked=false
+ el('strength').value=5;el('flip').checked=el('map').checked=false
  for(let id in controls)el(id).value=defaults[id]
  el('type').selectedIndex=0;updateLabel();el('seed').value=371;el('palette').selectedIndex=0;el('bg').selectedIndex=0;el('view').selectedIndex=0;el('size').value=2048
  sky();preset();paint()
@@ -418,12 +412,12 @@ function restore(raw){
  for(const key of ['type','palette','view']){
   if(!Number.isInteger(o[key])||!el(key).options[o[key]])throw Error()
  }
- for(const key of ['size','bg','form'])if(!Array.from(el(key).options).some(item=>item.value===o[key]))throw Error()
+ for(const key of ['size','bg'])if(!Array.from(el(key).options).some(item=>item.value===o[key]))throw Error()
  for(const key of ['seed','strength',...Object.keys(controls)]){
   if(!Number.isInteger(o[key])||o[key]<+el(key).min||o[key]>+el(key).max)throw Error()
  }
  for(const key of ['type','palette','view'])el(key).selectedIndex=o[key]
- for(const key of ['seed','strength','size','bg','form',...Object.keys(controls)])el(key).value=o[key]
+ for(const key of ['seed','strength','size','bg',...Object.keys(controls)])el(key).value=o[key]
  chips.forEach((c,i)=>c.value=o.colors[i])
  el('flip').checked=o.flip===true;el('map').checked=false
  updateLabel();sky();paint()

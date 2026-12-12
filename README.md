@@ -21,11 +21,10 @@ Settings stay in local storage for this browser, profile and site. They do not s
 
 Use **Download both (.zip)** for a matching color PNG and normal PNG at the selected resolution. You can also download each separately. Terrain relief comes from the procedural fields, independently of palette and cloud cover.
 
-- **Sphere + terrain** includes disc curvature. Set relief strength to zero for a smooth sphere.
-- **Terrain only** adds surface detail when your shader already supplies curvature. At zero strength the normal is flat.
+- Normal maps contain terrain detail only. The engine provides sphere curvature. At zero relief, the surface normal is uniformly RGB (128, 128, 255). This also applies when loading older presets.
 - Red points right, green points down and blue points toward the viewer. Use **Flip green** if your material expects green pointing up. Sample normals as linear data.
 
-**Normal from existing PNG** estimates relief from brightness at the original resolution. Use a square full-disc image up to 4096 pixels per side. The current shape, relief, green orientation and corner controls apply. Color variations and clouds can appear as relief. Older PNGs cannot restore missing slider settings.
+**Normal from existing PNG** estimates relief from brightness at the original resolution. Use a square full-disc image up to 4096 pixels per side. The current relief, green orientation and corner controls apply. Color variations and clouds can appear as relief. Older PNGs cannot restore missing slider settings.
 
 ## Texture edges
 
